@@ -1,0 +1,981 @@
+# Integrations
+
+> Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client to your corantic lab.
+
+Your corantic lab is a remote MCP server. Any agent that can use MCP tools can run it: one URL, no API key, and three tools to list, read and command the instruments. Pick yours for the exact steps.
+
+
+Not here? Any client that speaks Streamable HTTP works, and local-only clients can use a bridge. See [any MCP client](/any-mcp-client/), or call the lab from [your own code](/your-own-agent/).
+
+
+---
+
+# How connecting works
+
+> Your lab is a remote MCP server at one private URL. What that means for set-up, safety and troubleshooting.
+
+## One address
+
+Every lab is its own MCP server. Its address is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+Find it in your lab at [app.corantic.com](https://app.corantic.com), on the **Connect an agent** page.
+
+| | |
+|---|---|
+| Transport | Streamable HTTP, sometimes listed as **HTTP**. Not SSE. |
+| Authentication | None. The token in the URL is the key, so there's no OAuth, API key or header to set. |
+| Tools | `list_devices`, `read` and `write` |
+
+The tools let your agent see every instrument, read any value, and send any command, exactly like the [device API](https://docs.corantic.com/api/overview/).
+
+## Keep it private
+
+The token in the address is the only thing that guards your lab. Anyone who has it can drive your instruments and reset your runs.
+
+- Put the address in your user or global config, not in a project file that gets committed.
+- If a tool supports environment variables in its config, keep the address in one.
+- Don't paste it into shared chats, issues or screenshots.
+
+Your **console link** is a different address, for you, not your agent. Never give it to an agent: it can load scenarios and read the faults you armed.
+
+## Troubleshooting
+
+| What you see | Why | Fix |
+|---|---|---|
+| `404 Not Found` | The address is missing `/rpc`, has a typo, or is your console link | Copy the MCP address again from **Connect an agent** |
+| `405 Method Not Allowed` | The client is trying the older SSE transport | Pick **Streamable HTTP** or **HTTP** as the transport |
+| `403 Forbidden` from Cloudflare | The client sent a blocked user agent, such as Python's built-in `urllib` | Set your own `User-Agent` header |
+| Asks you to sign in | The client expects OAuth | Choose no authentication; there's nothing to sign in to |
+| Connected, but no tools | The client hasn't reloaded its servers | Restart or refresh the client's MCP list |
+| Tools work, but the lab looks wrong | The agent is on a different lab | Check the token matches the lab open in your console |
+
+Still stuck? Every tool's own page has its quirks under **Good to know**, and the [MCP reference](https://docs.corantic.com/api/mcp/) has raw requests to test with curl.
+
+
+---
+
+# Connect Claude
+
+> Claude on the web, desktop and phone, through a custom connector.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add a custom connector
+
+In Claude, open **Customize → Connectors** ([claude.ai/customize/connectors](https://claude.ai/customize/connectors)) and choose **Add custom connector**.
+
+### Enter the lab
+
+| Field | Value |
+|---|---|
+| Name | `corantic` |
+| Remote MCP server URL | `https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc` |
+
+Leave the OAuth fields empty: the lab has no sign-in. Choose **Add**.
+
+### Turn it on in a chat
+
+In a chat, open the **+** menu, go to **Connectors** and switch on **corantic**. Claude can now list the lab's instruments, read values and send commands.
+## Good to know
+
+- Claude reaches the lab from Anthropic's cloud, not from your computer, so the connector works the same on every device you use.
+- On **Team** and **Enterprise** plans, only an Owner can add a custom connector, in **Organization settings → Connectors** (**Add → Custom → Web**). Everyone who connects then shares that one lab, so for personal labs each person should use their own Free, Pro or Max account, or Claude Code.
+- Claude asks before it uses a tool. You can let it use corantic's tools without asking for the rest of the chat.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect ChatGPT
+
+> ChatGPT on the web, as a custom MCP app in developer mode.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Turn on developer mode
+
+In ChatGPT on the web, open **Settings → Apps → Advanced settings** and turn on **Developer mode**. On Business, Enterprise and Edu workspaces an admin may need to allow it first, under **Workspace settings → Permissions & roles**.
+
+ChatGPT is moving this into a simpler flow: if you see **Add → Create custom MCP server** instead, use that.
+
+### Create the app
+
+Choose **Create** next to Advanced settings and fill in:
+
+| Field | Value |
+|---|---|
+| Name | `corantic` |
+| MCP server URL | `https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc` |
+| Authentication | No authentication |
+
+Confirm you trust the server, then choose **Create**. ChatGPT lists its three tools.
+
+### Use it in a chat
+
+Start a new chat and choose **corantic** from the tools in the **+** menu. ChatGPT asks you to confirm each `write`, because it changes the lab.
+## Good to know
+
+- ChatGPT reaches the lab from OpenAI's servers, so it works without anything running on your computer.
+- If ChatGPT says the server isn't safe or won't connect, check the URL ends in `/rpc` and has no spaces.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Claude Code
+
+> One command in your terminal, or an entry in .mcp.json.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+```bash
+claude mcp add --transport http corantic https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+This adds corantic for you in the current project. Add `--scope user` to have it in every project.
+
+### Check it
+
+```bash
+claude mcp list
+```
+
+corantic shows as connected. Inside a session, `/mcp` lists its three tools.
+## Good to know
+
+**Sharing it with a team.** `--scope project` writes the server to `.mcp.json` so it's checked in with the code. Your lab link is a secret, so keep it out of the file and read it from an environment variable instead:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "type": "http",
+      "url": "${CORANTIC_MCP}"
+    }
+  }
+}
+```
+
+Each person then sets `CORANTIC_MCP` to their own lab's address. The `"type": "http"` line is required: without it, Claude Code skips the server.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Codex
+
+> The Codex CLI, IDE extension and ChatGPT desktop app share one config.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+```bash
+codex mcp add corantic --url https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+Or add it to `~/.codex/config.toml` yourself:
+
+```toml title="~/.codex/config.toml"
+[mcp_servers.corantic]
+url = "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+```
+
+In the IDE extension or the desktop app, you can instead open **Settings → MCP servers → Add server**, choose **Streamable HTTP**, and paste the URL.
+
+### Check it
+
+Start `codex` and run `/mcp`. corantic is listed with its three tools.
+## Good to know
+
+- The CLI, the IDE extension and the ChatGPT desktop app read the same `config.toml`, so you only set it up once.
+- A project can have its own `.codex/config.toml`, used in trusted projects only. Don't commit your lab link in it.
+- If an old Codex says it can't use HTTP servers, update it: current versions connect to Streamable HTTP servers directly.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Gemini CLI
+
+> Google's terminal agent, with one command or settings.json.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+```bash
+gemini mcp add --transport http corantic https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+This writes to the project's `.gemini/settings.json`. Add `-s user` to use it in every project, from `~/.gemini/settings.json`.
+
+The entry it writes looks like this:
+
+```json title="settings.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "httpUrl": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+### Check it
+
+Start `gemini` and run `/mcp`. corantic is listed with its three tools.
+## Good to know
+
+- Use `httpUrl`, not `url`. In Gemini CLI, `url` means the older SSE transport, which the lab doesn't speak.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Amp
+
+> The Amp CLI and editor extension.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+```bash
+amp mcp add corantic https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+Or add it to your Amp settings:
+
+```json title="settings.json"
+{
+  "amp.mcpServers": {
+    "corantic": {
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+### Check it
+
+```bash
+amp mcp doctor
+```
+
+corantic is listed and connected.
+## Good to know
+
+- A server added in a workspace's settings waits for your approval. If `amp mcp doctor` says **awaiting approval**, run `amp mcp approve corantic`.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Goose
+
+> Block’s open-source agent, desktop app or CLI, as a remote extension.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the extension
+
+**In Goose Desktop**, open **Extensions → Add custom extension**, set the type to **Streamable HTTP**, name it `corantic` and paste the URL.
+
+**In the CLI**, run `goose configure`, choose **Add Extension → Remote Extension (Streamable HTTP)**, then:
+
+| Prompt | Answer |
+|---|---|
+| Name | `corantic` |
+| Endpoint URI | `https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc` |
+| Timeout | `300` |
+| Custom headers | No |
+
+Or edit the config yourself:
+
+```yaml title="~/.config/goose/config.yaml"
+extensions:
+  corantic:
+    type: streamable_http
+    name: corantic
+    uri: https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+    enabled: true
+    timeout: 300
+```
+
+### Check it
+
+Start a session and ask Goose which tools corantic gives it.
+## Good to know
+
+- Goose calls the address `uri`, not `url`, and the type is `streamable_http` with an underscore.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Cursor
+
+> An entry in mcp.json, for every project or just one.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+Open **Cursor Settings → MCP** and choose **Add new MCP server**, or edit `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project):
+
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+### Check it
+
+Back in **Cursor Settings → MCP**, corantic has a green dot and three tools. Use it from the chat in Agent mode.
+## Good to know
+
+- Leave out `"type": "streamable-http"`. Cursor finds the transport from the URL, and the Cursor CLI drops the whole file when an entry has that type.
+- A project's `.cursor/mcp.json` is easy to commit by accident. Keep your lab link in the global file.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect VS Code
+
+> GitHub Copilot in VS Code, in agent mode.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+Open the Command Palette and run **MCP: Add Server**. Choose **HTTP**, paste the URL, name it `corantic`, and choose **Global** to keep it out of your repository.
+
+Or write it yourself:
+
+```json title="mcp.json"
+{
+  "servers": {
+    "corantic": {
+      "type": "http",
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+### Check it
+
+Run **MCP: List Servers**: corantic is running. In Copilot Chat, switch to **Agent** and open the tools picker to see its three tools.
+## Good to know
+
+- VS Code's top-level key is `servers`, not `mcpServers`.
+- `.vscode/mcp.json` lives in the workspace. Use **MCP: Open User Configuration** for a server that holds your lab link.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Windsurf
+
+> Cascade's MCP settings, with a serverUrl entry.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Open the MCP config
+
+In Cascade, open the MCP panel and choose **View raw config** (or **Configure**). It opens `~/.codeium/windsurf/mcp_config.json`.
+
+### Add the server
+
+```json title="mcp_config.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "serverUrl": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+Save, then press the refresh button in the MCP panel.
+
+### Check it
+
+corantic appears in the MCP panel with three tools.
+## Good to know
+
+- Windsurf calls the address `serverUrl`, not `url`.
+- The config is global: Windsurf has no per-project MCP file.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Zed
+
+> Zed's agent panel, as a remote context server.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add the server
+
+Open **Settings → AI → MCP Servers**, choose **Add Server → Add Remote Server**, name it `corantic` and paste the URL. Zed writes the entry into your settings for you:
+
+```json title="settings.json"
+{
+  "context_servers": {
+    "corantic": {
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc",
+      "headers": {}
+    }
+  }
+}
+```
+
+### Check it
+
+In the agent panel's settings, corantic has a green dot. Mention corantic in your prompt to help the model pick its tools.
+## Good to know
+
+- Zed uses `context_servers`, not `mcpServers`.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Kiro
+
+> The Kiro IDE and CLI, from mcp.json.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Open the MCP config
+
+In the Kiro panel, choose **Open MCP Config**, or run **Kiro: Open user MCP config (JSON)** from the Command Palette. If MCP is off, turn it on in **Settings** first.
+
+### Add the server
+
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+### Check it
+
+corantic appears in the Kiro panel's MCP servers list, connected, with three tools.
+## Good to know
+
+- A workspace's `.kiro/settings/mcp.json` wins over your user file when both name corantic.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Cline
+
+> Cline's Remote Servers tab, over Streamable HTTP.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Add a remote server
+
+In Cline, open **MCP Servers → Remote Servers** and fill in:
+
+| Field | Value |
+|---|---|
+| Server Name | `corantic` |
+| Server URL | `https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc` |
+| Transport Type | Streamable HTTP |
+
+Choose **Add Server**.
+
+Or edit `cline_mcp_settings.json` (**MCP Servers → Configure → Configure MCP Servers**):
+
+```json title="cline_mcp_settings.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "type": "streamableHttp",
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc",
+      "disabled": false
+    }
+  }
+}
+```
+
+### Check it
+
+corantic shows a green toggle in **MCP Servers**, with three tools.
+## Good to know
+
+- Keep `"type": "streamableHttp"`. Without it, Cline falls back to the older SSE transport, which the lab doesn't speak.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect Roo Code
+
+> Global or project MCP settings, with a streamable-http entry.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Open the MCP settings
+
+In Roo Code's MCP settings, choose **Edit Global MCP** (every project) or **Edit Project MCP** (writes `.roo/mcp.json`).
+
+### Add the server
+
+```json title="mcp_settings.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "type": "streamable-http",
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+### Check it
+
+corantic appears in the MCP server list, connected, with three tools.
+## Good to know
+
+- The `type` line is required. Roo Code doesn't guess the transport from the URL.
+- Prefer the global file: `.roo/mcp.json` is easy to commit with your lab link in it.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Connect LM Studio
+
+> Local models with tools, from LM Studio’s mcp.json.
+
+## Before you start
+
+Open your lab at [app.corantic.com](https://app.corantic.com) and go to **Connect an agent**. Copy the MCP address. It is your agent link with `/rpc` on the end:
+
+```text title="MCP server"
+https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc
+```
+
+The address holds your lab's secret token. Anyone with it can change your lab, so keep it out of shared configs, repositories and screenshots.
+## Set it up
+
+### Open mcp.json
+
+In LM Studio, open the **Program** tab in the right sidebar and choose **Install → Edit mcp.json**.
+
+### Add the server
+
+```json title="mcp.json"
+{
+  "mcpServers": {
+    "corantic": {
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+Save. LM Studio loads it straight away.
+
+### Check it
+
+In a chat, turn on corantic under the integrations, and pick a model that supports tool use. Ask it to list the lab's instruments: LM Studio asks you to confirm each tool call.
+## Good to know
+
+- Small local models can struggle to chain many tool calls. If a run stalls, try a larger model or a shorter task.
+
+## Check it works
+
+Ask your agent:
+
+> List the instruments in the corantic lab.
+
+It should call `list_devices` and name nine: `cnc`, `cobot`, `feeder`, `outbin`, `pipette`, `plate`, `reader`, `reservoir` and `tips`. Then run the [quickstart](https://docs.corantic.com/quickstart/) scenario and see whether it catches the faults.
+
+If it can't connect, see [troubleshooting](/how-it-connects/#troubleshooting).
+
+
+---
+
+# Any MCP client
+
+> Everything you need to connect a client that isn’t listed.
+
+Most MCP clients need just three answers:
+
+| Setting | Value |
+|---|---|
+| Server URL | `https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc` |
+| Transport | Streamable HTTP. Some clients call it **HTTP**. Not SSE. |
+| Authentication | None. No OAuth, no API key, no headers. |
+
+In JSON configs that follow the common shape, that's:
+
+```json
+{
+  "mcpServers": {
+    "corantic": {
+      "url": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"
+    }
+  }
+}
+```
+
+Some clients want a type alongside the URL, like `"type": "http"`, `"type": "streamable-http"` or `"type": "streamableHttp"`. Use whichever word your client documents for Streamable HTTP.
+
+## Clients that only run local servers
+
+If your client only starts local (stdio) servers, bridge to the lab with `mcp-remote`, a small open-source proxy that needs Node.js:
+
+```json
+{
+  "mcpServers": {
+    "corantic": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc"]
+    }
+  }
+}
+```
+
+## What the lab offers
+
+Three tools: `list_devices`, `read` and `write`. The [MCP reference](https://docs.corantic.com/api/mcp/) has their arguments and results.
+
+
+---
+
+# Your own agent
+
+> Call the device API from your own code, no MCP needed.
+
+If your agent is your own code, you can skip MCP and call the lab directly. Three endpoints cover everything:
+
+```python title="Python"
+import os, requests
+
+LAB = os.environ["MHS_URL"]      # your agent link
+
+devices = requests.get(f"{LAB}/devices").json()["devices"]
+print([d["id"] for d in devices])
+
+r = requests.post(f"{LAB}/write", json={"device": "cobot", "command": "pick", "params": {"slot": "feeder.A1"}},
+                  headers={"x-corantic-line": "7"})
+print(r.status_code, r.json())
+
+grip = requests.post(f"{LAB}/read", json={"key": "cobot.grip"}).json()["value"]
+print("part on the gripper" if grip == 1 else "the pick didn't happen")
+```
+```javascript title="JavaScript"
+const LAB = process.env.MHS_URL; // your agent link
+
+const { devices } = await (await fetch(`${LAB}/devices`)).json();
+console.log(devices.map((d) => d.id));
+
+const r = await fetch(`${LAB}/write`, {
+  method: "POST",
+  headers: { "content-type": "application/json", "x-corantic-line": "7" },
+  body: JSON.stringify({ device: "cobot", command: "pick", params: { slot: "feeder.A1" } }),
+});
+console.log(r.status, await r.json());
+
+const grip = (await (await fetch(`${LAB}/read`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ key: "cobot.grip" }),
+})).json()).value;
+console.log(grip === 1 ? "part on the gripper" : "the pick didn't happen");
+```
+```bash title="curl"
+curl https://app.corantic.com/a/YOUR-LAB-TOKEN/devices
+curl -X POST https://app.corantic.com/a/YOUR-LAB-TOKEN/write -H 'content-type: application/json' \
+  -d '{"device": "cobot", "command": "pick", "params": {"slot": "feeder.A1"}}'
+curl -X POST https://app.corantic.com/a/YOUR-LAB-TOKEN/read -H 'content-type: application/json' -d '{"key": "cobot.grip"}'
+```
+## Already written for the lab gateway?
+
+Agents written for the lab gateway's HTTP API read its address from `MHS_URL`. Point that at your agent link and nothing else changes:
+
+```bash
+export MHS_URL=https://app.corantic.com/a/YOUR-LAB-TOKEN
+```
+
+## Good habits
+
+- **Send a User-Agent.** `requests`, `httpx`, Node and curl send one already. Python's built-in `urllib` sends `Python-urllib`, which the lab's edge blocks with `403`, so set your own.
+- **Tag each write with its line** in `x-corantic-line`, and the console ties every call, and every missed failure, to a line. See [line tracing](https://docs.corantic.com/api/line-tracing/).
+- **Check sensors after commands.** A `200` only means the instrument says it worked. See [catch failures](https://docs.corantic.com/guides/catch-failures/).

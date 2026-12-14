@@ -1,0 +1,44 @@
+# corantic integrations
+
+> Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client to your corantic lab. One URL, no API key, set up in a minute.
+
+## Get started
+
+- [Integrations](https://integrations.corantic.com/index.md): Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client to your corantic lab.
+- [How connecting works](https://integrations.corantic.com/how-it-connects.md): Your lab is a remote MCP server at one private URL. What that means for set-up, safety and troubleshooting.
+
+## Chat apps
+
+- [Connect Claude](https://integrations.corantic.com/claude.md): Claude on the web, desktop and phone, through a custom connector.
+- [Connect ChatGPT](https://integrations.corantic.com/chatgpt.md): ChatGPT on the web, as a custom MCP app in developer mode.
+
+## Coding agents
+
+- [Connect Claude Code](https://integrations.corantic.com/claude-code.md): One command in your terminal, or an entry in .mcp.json.
+- [Connect Codex](https://integrations.corantic.com/codex.md): The Codex CLI, IDE extension and ChatGPT desktop app share one config.
+- [Connect Gemini CLI](https://integrations.corantic.com/gemini-cli.md): Google's terminal agent, with one command or settings.json.
+- [Connect Amp](https://integrations.corantic.com/amp.md): The Amp CLI and editor extension.
+- [Connect Goose](https://integrations.corantic.com/goose.md): Block’s open-source agent, desktop app or CLI, as a remote extension.
+
+## Editors
+
+- [Connect Cursor](https://integrations.corantic.com/cursor.md): An entry in mcp.json, for every project or just one.
+- [Connect VS Code](https://integrations.corantic.com/vs-code.md): GitHub Copilot in VS Code, in agent mode.
+- [Connect Windsurf](https://integrations.corantic.com/windsurf.md): Cascade's MCP settings, with a serverUrl entry.
+- [Connect Zed](https://integrations.corantic.com/zed.md): Zed's agent panel, as a remote context server.
+- [Connect Kiro](https://integrations.corantic.com/kiro.md): The Kiro IDE and CLI, from mcp.json.
+- [Connect Cline](https://integrations.corantic.com/cline.md): Cline's Remote Servers tab, over Streamable HTTP.
+- [Connect Roo Code](https://integrations.corantic.com/roo-code.md): Global or project MCP settings, with a streamable-http entry.
+
+## Desktop apps
+
+- [Connect LM Studio](https://integrations.corantic.com/lm-studio.md): Local models with tools, from LM Studio’s mcp.json.
+
+## Anything else
+
+- [Any MCP client](https://integrations.corantic.com/any-mcp-client.md): Everything you need to connect a client that isn’t listed.
+- [Your own agent](https://integrations.corantic.com/your-own-agent.md): Call the device API from your own code, no MCP needed.
+
+## Optional
+
+- [Corantic docs](https://docs.corantic.com/llms.txt): the lab, the console, the device and harness APIs

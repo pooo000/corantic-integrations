@@ -1,0 +1,29 @@
+{
+  "name": "integrations",
+  "title": "corantic integrations",
+  "base": "https://integrations.corantic.com",
+  "description": "Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client to your corantic lab. One URL, no API key, set up in a minute.",
+  "og_image": "/img/og.jpg",
+  "header_links": [
+    {"label": "Docs", "href": "https://docs.corantic.com"},
+    {"label": "corantic.com", "href": "https://corantic.com"}
+  ],
+  "cta": {"label": "Open the app", "href": "https://app.corantic.com"},
+  "footer_links": [
+    {"label": "Home", "href": "https://corantic.com"},
+    {"label": "Docs", "href": "https://docs.corantic.com"},
+    {"label": "Privacy Policy", "href": "https://corantic.com/privacy/"},
+    {"label": "Terms of Service", "href": "https://corantic.com/terms/"}
+  ],
+  "vars": {
+    "mcp": "https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc",
+    "agent": "https://app.corantic.com/a/YOUR-LAB-TOKEN",
+    "docs": "https://docs.corantic.com"
+  },
+  "nav": [],
+  "llms_extra": [
+    "## Optional",
+    "",
+    "- [Corantic docs](https://docs.corantic.com/llms.txt): the lab, the console, the device and harness APIs"
+  ]
+}
