@@ -29,7 +29,7 @@ Choose **Create** next to Advanced settings and fill in:
 | MCP server URL | `https://app.corantic.com/a/YOUR-LAB-TOKEN/rpc` |
 | Authentication | No authentication |
 
-Confirm you trust the server, then choose **Create**. ChatGPT lists its three tools.
+Confirm you trust the server, then choose **Create**. ChatGPT lists its four tools.
 
 ### Use it in a chat
 

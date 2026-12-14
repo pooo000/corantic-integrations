@@ -35,7 +35,7 @@ The entry it writes looks like this:
 
 ### Check it
 
-Start `gemini` and run `/mcp`. corantic is listed with its three tools.
+Start `gemini` and run `/mcp`. corantic is listed with its four tools.
 ## Good to know
 
 - Use `httpUrl`, not `url`. In Gemini CLI, `url` means the older SSE transport, which the lab doesn't speak.

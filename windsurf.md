@@ -33,7 +33,7 @@ Save, then press the refresh button in the MCP panel.
 
 ### Check it
 
-corantic appears in the MCP panel with three tools.
+corantic appears in the MCP panel with four tools.
 ## Good to know
 
 - Windsurf calls the address `serverUrl`, not `url`.

@@ -41,7 +41,7 @@ Or edit `cline_mcp_settings.json` (**MCP Servers → Configure → Configure MCP
 
 ### Check it
 
-corantic shows a green toggle in **MCP Servers**, with three tools.
+corantic shows a green toggle in **MCP Servers**, with four tools.
 ## Good to know
 
 - Keep `"type": "streamableHttp"`. Without it, Cline falls back to the older SSE transport, which the lab doesn't speak.

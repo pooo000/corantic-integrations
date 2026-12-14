@@ -58,3 +58,4 @@ export MHS_URL=https://app.corantic.com/a/YOUR-LAB-TOKEN
 - **Send a User-Agent.** `requests`, `httpx`, Node and curl send one already. Python's built-in `urllib` sends `Python-urllib`, which the lab's edge blocks with `403`, so set your own.
 - **Tag each write with its line** in `x-corantic-line`, and the console ties every call, and every missed failure, to a line. See [line tracing](https://docs.corantic.com/api/line-tracing/).
 - **Check sensors after commands.** A `200` only means the instrument says it worked. See [catch failures](https://docs.corantic.com/guides/catch-failures/).
+- **Have a whole program?** Send the file to `POST /program` instead of one call at a time: G-code, URScript or an Opentrons protocol. You get the controller's answer back. See [run a program](https://docs.corantic.com/api/program/).

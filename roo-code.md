@@ -32,7 +32,7 @@ In Roo Code's MCP settings, choose **Edit Global MCP** (every project) or **Edit
 
 ### Check it
 
-corantic appears in the MCP server list, connected, with three tools.
+corantic appears in the MCP server list, connected, with four tools.
 ## Good to know
 
 - The `type` line is required. Roo Code doesn't guess the transport from the URL.

@@ -30,7 +30,7 @@ In the IDE extension or the desktop app, you can instead open **Settings → MCP
 
 ### Check it
 
-Start `codex` and run `/mcp`. corantic is listed with its three tools.
+Start `codex` and run `/mcp`. corantic is listed with its four tools.
 ## Good to know
 
 - The CLI, the IDE extension and the ChatGPT desktop app read the same `config.toml`, so you only set it up once.

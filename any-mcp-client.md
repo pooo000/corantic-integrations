@@ -41,4 +41,4 @@ If your client only starts local (stdio) servers, bridge to the lab with `mcp-re
 
 ## What the lab offers
 
-Three tools: `list_devices`, `read` and `write`. The [MCP reference](https://docs.corantic.com/api/mcp/) has their arguments and results.
+Four tools: `list_devices`, `read` and `write` for one instrument call at a time, and `run_program` to run a whole G-code, URScript or Opentrons program. The [MCP reference](https://docs.corantic.com/api/mcp/) has their arguments and results.

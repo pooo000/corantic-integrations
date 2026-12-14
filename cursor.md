@@ -29,7 +29,7 @@ Open **Cursor Settings → MCP** and choose **Add new MCP server**, or edit `~/.
 
 ### Check it
 
-Back in **Cursor Settings → MCP**, corantic has a green dot and three tools. Use it from the chat in Agent mode.
+Back in **Cursor Settings → MCP**, corantic has a green dot and four tools. Use it from the chat in Agent mode.
 ## Good to know
 
 - Leave out `"type": "streamable-http"`. Cursor finds the transport from the URL, and the Cursor CLI drops the whole file when an entry has that type.

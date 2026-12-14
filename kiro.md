@@ -31,7 +31,7 @@ In the Kiro panel, choose **Open MCP Config**, or run **Kiro: Open user MCP conf
 
 ### Check it
 
-corantic appears in the Kiro panel's MCP servers list, connected, with three tools.
+corantic appears in the Kiro panel's MCP servers list, connected, with four tools.
 ## Good to know
 
 - A workspace's `.kiro/settings/mcp.json` wins over your user file when both name corantic.

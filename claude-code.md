@@ -27,7 +27,7 @@ This adds corantic for you in the current project. Add `--scope user` to have it
 claude mcp list
 ```
 
-corantic shows as connected. Inside a session, `/mcp` lists its three tools.
+corantic shows as connected. Inside a session, `/mcp` lists its four tools.
 ## Good to know
 
 **Sharing it with a team.** `--scope project` writes the server to `.mcp.json` so it's checked in with the code. Your lab link is a secret, so keep it out of the file and read it from an environment variable instead:

@@ -59,7 +59,7 @@ Choose **Create** next to Advanced settings and fill in:
 | MCP server URL | `{{mcp}}` |
 | Authentication | No authentication |
 
-Confirm you trust the server, then choose **Create**. ChatGPT lists its three tools.
+Confirm you trust the server, then choose **Create**. ChatGPT lists its four tools.
 
 ### Use it in a chat
 
@@ -88,7 +88,7 @@ This adds corantic for you in the current project. Add `--scope user` to have it
 claude mcp list
 ```
 
-corantic shows as connected. Inside a session, `/mcp` lists its three tools.
+corantic shows as connected. Inside a session, `/mcp` lists its four tools.
 """,
          notes="""
 **Sharing it with a team.** `--scope project` writes the server to `.mcp.json` so it's checked in with the code. Your lab link is a secret, so keep it out of the file and read it from an environment variable instead:
@@ -128,7 +128,7 @@ In the IDE extension or the desktop app, you can instead open **Settings → MCP
 
 ### Check it
 
-Start `codex` and run `/mcp`. corantic is listed with its three tools.
+Start `codex` and run `/mcp`. corantic is listed with its four tools.
 """,
          notes="""
 - The CLI, the IDE extension and the ChatGPT desktop app read the same `config.toml`, so you only set it up once.
@@ -161,7 +161,7 @@ The entry it writes looks like this:
 
 ### Check it
 
-Start `gemini` and run `/mcp`. corantic is listed with its three tools.
+Start `gemini` and run `/mcp`. corantic is listed with its four tools.
 """,
          notes="""
 - Use `httpUrl`, not `url`. In Gemini CLI, `url` means the older SSE transport, which the lab doesn't speak.
@@ -256,7 +256,7 @@ Open **Cursor Settings → MCP** and choose **Add new MCP server**, or edit `~/.
 
 ### Check it
 
-Back in **Cursor Settings → MCP**, corantic has a green dot and three tools. Use it from the chat in Agent mode.
+Back in **Cursor Settings → MCP**, corantic has a green dot and four tools. Use it from the chat in Agent mode.
 """,
          notes="""
 - Leave out `"type": "streamable-http"`. Cursor finds the transport from the URL, and the Cursor CLI drops the whole file when an entry has that type.
@@ -286,7 +286,7 @@ Or write it yourself:
 
 ### Check it
 
-Run **MCP: List Servers**: corantic is running. In Copilot Chat, switch to **Agent** and open the tools picker to see its three tools.
+Run **MCP: List Servers**: corantic is running. In Copilot Chat, switch to **Agent** and open the tools picker to see its four tools.
 """,
          notes="""
 - VS Code's top-level key is `servers`, not `mcpServers`.
@@ -316,7 +316,7 @@ Save, then press the refresh button in the MCP panel.
 
 ### Check it
 
-corantic appears in the MCP panel with three tools.
+corantic appears in the MCP panel with four tools.
 """,
          notes="""
 - Windsurf calls the address `serverUrl`, not `url`.
@@ -371,7 +371,7 @@ In the Kiro panel, choose **Open MCP Config**, or run **Kiro: Open user MCP conf
 
 ### Check it
 
-corantic appears in the Kiro panel's MCP servers list, connected, with three tools.
+corantic appears in the Kiro panel's MCP servers list, connected, with four tools.
 """,
          notes="""
 - A workspace's `.kiro/settings/mcp.json` wins over your user file when both name corantic.
@@ -409,7 +409,7 @@ Or edit `cline_mcp_settings.json` (**MCP Servers → Configure → Configure MCP
 
 ### Check it
 
-corantic shows a green toggle in **MCP Servers**, with three tools.
+corantic shows a green toggle in **MCP Servers**, with four tools.
 """,
          notes="""
 - Keep `"type": "streamableHttp"`. Without it, Cline falls back to the older SSE transport, which the lab doesn't speak.
@@ -437,7 +437,7 @@ In Roo Code's MCP settings, choose **Edit Global MCP** (every project) or **Edit
 
 ### Check it
 
-corantic appears in the MCP server list, connected, with three tools.
+corantic appears in the MCP server list, connected, with four tools.
 """,
          notes="""
 - The `type` line is required. Roo Code doesn't guess the transport from the URL.
@@ -520,11 +520,11 @@ If your client only starts local (stdio) servers, bridge to the lab with `mcp-re
 
 ## What the lab offers
 
-Three tools: `list_devices`, `read` and `write`. The [MCP reference]({{docs}}/api/mcp/) has their arguments and results.
+Four tools: `list_devices`, `read` and `write` for one instrument call at a time, and `run_program` to run a whole G-code, URScript or Opentrons program. The [MCP reference]({{docs}}/api/mcp/) has their arguments and results.
 """),
     dict(slug='your-own-agent', name='Your own agent', logo=None, cats=['other'], how='HTTP API',
          line='Call the device API from your own code, no MCP needed.',
-         facts=[('Base URL', '`{{agent}}`'), ('Endpoints', '`GET /devices`, `POST /read`, `POST /write`'), ('Auth', 'None, the token is in the URL')],
+         facts=[('Base URL', '`{{agent}}`'), ('Endpoints', '`GET /devices`, `POST /read`, `POST /write`, `POST /program`'), ('Auth', 'None, the token is in the URL')],
          steps=None,
          body="""
 If your agent is your own code, you can skip MCP and call the lab directly. Three endpoints cover everything:
@@ -586,6 +586,7 @@ export MHS_URL={{agent}}
 - **Send a User-Agent.** `requests`, `httpx`, Node and curl send one already. Python's built-in `urllib` sends `Python-urllib`, which the lab's edge blocks with `403`, so set your own.
 - **Tag each write with its line** in `x-corantic-line`, and the console ties every call, and every missed failure, to a line. See [line tracing]({{docs}}/api/line-tracing/).
 - **Check sensors after commands.** A `200` only means the instrument says it worked. See [catch failures]({{docs}}/guides/catch-failures/).
+- **Have a whole program?** Send the file to `POST /program` instead of one call at a time: G-code, URScript or an Opentrons protocol. You get the controller's answer back. See [run a program]({{docs}}/api/program/).
 """),
 ]
 
@@ -664,7 +665,7 @@ def directory(src):
     grid = (f'<div class="filters" data-filters role="group" aria-label="Filter by kind">{"".join(chips)}</div>'
             f'<div class="apps">{"".join(cards)}</div>')
     body = ("Your corantic lab is a remote MCP server. Any agent that can use MCP tools can run it: one URL, no API key, "
-            "and three tools to list, read and command the instruments. Pick yours for the exact steps.\n\n"
+            "and four tools to list, read and command the instruments, or run a whole program. Pick yours for the exact steps.\n\n"
             f":::html\n{grid}\n:::\n\n"
             "Not here? Any client that speaks Streamable HTTP works, and local-only clients can use a bridge. "
             "See [any MCP client](/any-mcp-client/), or call the lab from [your own code](/your-own-agent/).\n")

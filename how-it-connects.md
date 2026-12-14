@@ -16,9 +16,9 @@ Find it in your lab at [app.corantic.com](https://app.corantic.com), on the **Co
 |---|---|
 | Transport | Streamable HTTP, sometimes listed as **HTTP**. Not SSE. |
 | Authentication | None. The token in the URL is the key, so there's no OAuth, API key or header to set. |
-| Tools | `list_devices`, `read` and `write` |
+| Tools | `list_devices`, `read`, `write` and `run_program` |
 
-The tools let your agent see every instrument, read any value, and send any command, exactly like the [device API](https://docs.corantic.com/api/overview/).
+The tools let your agent see every instrument, read any value, send any command, and run a whole program, exactly like the [device API](https://docs.corantic.com/api/overview/).
 
 ## Keep it private
 

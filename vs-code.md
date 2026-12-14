@@ -32,7 +32,7 @@ Or write it yourself:
 
 ### Check it
 
-Run **MCP: List Servers**: corantic is running. In Copilot Chat, switch to **Agent** and open the tools picker to see its three tools.
+Run **MCP: List Servers**: corantic is running. In Copilot Chat, switch to **Agent** and open the tools picker to see its four tools.
 ## Good to know
 
 - VS Code's top-level key is `servers`, not `mcpServers`.
